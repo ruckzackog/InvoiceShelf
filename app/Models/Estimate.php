@@ -540,7 +540,11 @@ class Estimate extends Model implements HasMedia
         }
 
         if (in_array($templateName, $name) == false) {
-            $templateName = 'invoice1';
+            // No invoice twin of this estimate template (e.g. angebot-dokument):
+            // take the first invoice template the picker offers.
+            $templateName = config('pdf.selectable_templates')
+                ? (PdfTemplateUtils::getSelectableTemplates('invoice', '')[0]['name'] ?? 'invoice1')
+                : 'invoice1';
         }
 
         return $templateName;

@@ -19,7 +19,7 @@ class EstimateTemplatesController extends Controller
     {
         $this->authorize('viewAny', Estimate::class);
 
-        $estimateTemplates = PdfTemplateUtils::getFormattedTemplates('estimate');
+        $estimateTemplates = PdfTemplateUtils::getSelectableTemplates('estimate');
 
         return response()->json([
             'estimateTemplates' => $estimateTemplates,

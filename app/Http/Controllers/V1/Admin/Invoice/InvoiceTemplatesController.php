@@ -23,7 +23,7 @@ class InvoiceTemplatesController extends Controller
     {
         $this->authorize('viewAny', Invoice::class);
 
-        $invoiceTemplates = PdfTemplateUtils::getFormattedTemplates('invoice');
+        $invoiceTemplates = PdfTemplateUtils::getSelectableTemplates('invoice');
 
         return response()->json([
             'invoiceTemplates' => $invoiceTemplates,

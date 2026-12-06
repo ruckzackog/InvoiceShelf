@@ -81,6 +81,33 @@ class PdfTemplateUtils
     }
 
     /**
+     * Templates offered in the template picker: those listed in
+     * pdf.selectable_templates, or all of them when the list is empty or
+     * names none of this type. Rendering does not use this list.
+     *
+     * @return list<array{name: string, path: string, custom: bool}>
+     */
+    public static function getSelectableTemplates(string $templateType, string $imageFormat = 'base64'): array
+    {
+        $templates = array_values(self::getFormattedTemplates($templateType, $imageFormat));
+        $selectable = array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) config('pdf.selectable_templates', ''))
+        )));
+
+        if ($selectable === []) {
+            return $templates;
+        }
+
+        $filtered = array_values(array_filter(
+            $templates,
+            fn (array $template) => in_array($template['name'], $selectable, true)
+        ));
+
+        return $filtered === [] ? $templates : $filtered;
+    }
+
+    /**
      * Returns custom template path
      *
      * @param  string  $fileName
