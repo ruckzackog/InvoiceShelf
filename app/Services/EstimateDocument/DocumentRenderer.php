@@ -357,6 +357,27 @@ class DocumentRenderer
      * Formats cents as "1.200,00 €" in the customer's currency, without the
      * DejaVu font span that format_money_pdf() adds for dompdf.
      */
+    /**
+     * Label of a tax line in the totals: "zuzüglich USt 20 %". A tax type whose
+     * name already says it (e.g. "zzgl. 20% USt.") is printed as it is, so the
+     * line never reads "zuzüglich zzgl. 20% USt. 20 %". Same rule as the editor
+     * (TotalsView.vue).
+     */
+    public static function taxLabel(object $tax, bool $included): string
+    {
+        $name = trim((string) $tax->name);
+
+        if (($tax->calculation_type ?? null) !== 'fixed' && ! str_contains($name, '%')) {
+            $name .= ' '.(float) $tax->percent.' %';
+        }
+
+        if (preg_match('/^(zzgl|zuzügl|zuzüglich|inkl|inklusive|enthalten|plus|incl|excl)\b/iu', $name)) {
+            return $name;
+        }
+
+        return __($included ? 'pdf_angebot_tax_included' : 'pdf_angebot_tax_added', ['tax' => $name]);
+    }
+
     public static function money(int|float|null $cents, ?Currency $currency): string
     {
         $amount = ((float) $cents) / 100;

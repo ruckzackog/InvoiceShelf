@@ -28,13 +28,7 @@
         </tr>
         @foreach ($taxes ?? [] as $tax)
             <tr>
-                <td>
-                    @if ($estimate->tax_included)
-                        @lang('pdf_angebot_tax_included', ['tax' => $tax->name.($tax->calculation_type === 'fixed' ? '' : ' '.(float) $tax->percent.' %')])
-                    @else
-                        @lang('pdf_angebot_tax_added', ['tax' => $tax->name.($tax->calculation_type === 'fixed' ? '' : ' '.(float) $tax->percent.' %')])
-                    @endif
-                </td>
+                <td>{{ $render::taxLabel($tax, (bool) $estimate->tax_included) }}</td>
                 <td class="num">{!! $render::money($tax->amount, $currency) !!}</td>
             </tr>
         @endforeach

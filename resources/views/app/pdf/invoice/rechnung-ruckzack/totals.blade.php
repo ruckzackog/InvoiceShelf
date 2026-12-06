@@ -21,15 +21,8 @@
             <td class="num">{!! $render::money($invoice->sub_total - $discount - ($invoice->tax_included ? $invoice->tax : 0), $currency) !!}</td>
         </tr>
         @foreach ($invoiceTaxes as $tax)
-            @php($taxName = $tax->name.($tax->calculation_type === 'fixed' ? '' : ' '.(float) $tax->percent.' %'))
             <tr>
-                <td>
-                    @if ($invoice->tax_included)
-                        @lang('pdf_angebot_tax_included', ['tax' => $taxName])
-                    @else
-                        @lang('pdf_angebot_tax_added', ['tax' => $taxName])
-                    @endif
-                </td>
+                <td>{{ $render::taxLabel($tax, (bool) $invoice->tax_included) }}</td>
                 <td class="num">{!! $render::money($tax->amount, $currency) !!}</td>
             </tr>
         @endforeach
