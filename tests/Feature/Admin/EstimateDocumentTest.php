@@ -299,7 +299,7 @@ test('the Gotenberg request carries the footer, margins and inlined fonts', func
     $estimate = documentEstimate(['document' => doc(paragraph('Hallo'), ['type' => 'estimateItems'])]);
     $estimate->getPDFData(); // shares the view data, like a real render
 
-    $options = (new ReflectionMethod($estimate, 'getPdfOptions'))
+    $options = (new ReflectionMethod($estimate, 'pdfFooterOptions'))
         ->invoke($estimate, 'app.pdf.estimate.angebot-dokument', $estimate->company);
 
     $request = (new GotenbergPDFDriver)->buildRequest('app.pdf.estimate.angebot-dokument', $options);
@@ -320,7 +320,7 @@ test('the Gotenberg request carries the footer, margins and inlined fonts', func
 test('templates without a footer view get no Gotenberg options', function () {
     $estimate = documentEstimate(['template_name' => 'estimate1']);
 
-    $options = (new ReflectionMethod($estimate, 'getPdfOptions'))
+    $options = (new ReflectionMethod($estimate, 'pdfFooterOptions'))
         ->invoke($estimate, 'app.pdf.estimate.estimate1', $estimate->company);
 
     expect($options)->toBe([]);

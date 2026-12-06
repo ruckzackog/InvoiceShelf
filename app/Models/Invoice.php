@@ -13,6 +13,7 @@ use App\Support\PublicToken;
 use App\Support\SafeOrderBy;
 use App\Traits\GeneratesPdfTrait;
 use App\Traits\HasCustomFieldsTrait;
+use App\Traits\HasPdfFooter;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -28,6 +29,7 @@ class Invoice extends Model implements HasMedia
     use GeneratesPdfTrait;
     use HasCustomFieldsTrait;
     use HasFactory;
+    use HasPdfFooter;
     use InteractsWithMedia;
 
     public const STATUS_DRAFT = 'DRAFT';
@@ -614,7 +616,7 @@ class Invoice extends Model implements HasMedia
             return view($templatePath);
         }
 
-        return PDF::loadView($templatePath);
+        return PDF::loadView($templatePath, $invoiceTemplate, $this->pdfFooterOptions($templatePath, $company));
     }
 
     public function getEmailAttachmentSetting()
