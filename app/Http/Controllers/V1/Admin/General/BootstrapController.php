@@ -33,6 +33,13 @@ class BootstrapController extends Controller
 
         $setting_menu = $this->generateMenu('setting_menu', $current_user);
 
+        if (config('pdf.settings_locked')) {
+            $setting_menu = array_values(array_filter(
+                $setting_menu,
+                fn ($item) => $item['name'] !== 'PDF Generation'
+            ));
+        }
+
         $companies = $current_user->companies;
 
         $current_company = Company::find($request->header('company'));

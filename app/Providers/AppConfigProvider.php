@@ -115,6 +115,10 @@ class AppConfigProvider extends ServiceProvider
      */
     protected function configurePDFFromDatabase(): void
     {
+        if (config('pdf.settings_locked')) {
+            return;
+        }
+
         try {
             // Get PDF settings from database
             $pdfSettings = Setting::getSettings([
