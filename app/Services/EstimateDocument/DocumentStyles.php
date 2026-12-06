@@ -15,6 +15,12 @@ class DocumentStyles
         return self::fonts()."\n".File::get(resource_path('css/angebot-document.css'));
     }
 
+    /** Extra rules of the invoice template (rechnung-ruckzack), on top of css(). */
+    public static function invoiceCss(): string
+    {
+        return File::get(resource_path('css/rechnung-document.css'));
+    }
+
     public static function fonts(): string
     {
         $css = File::get(resource_path('css/angebot-fonts.css'));

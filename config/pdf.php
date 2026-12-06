@@ -33,6 +33,22 @@ return [
     'angebot_footer_line' => env('ANGEBOT_FOOTER_LINE', ''),
 
     /*
+    | Invoice template "rechnung-ruckzack": how the invoice asks for payment.
+    |
+    | sepa_fields: customer custom field slugs (comma separated) that hold a
+    | SEPA mandate. A customer with a value in any of them pays by direct
+    | debit: the invoice says so and shows no payment QR code, so nobody pays
+    | twice. sepa_reference_field: the slug shown as mandate reference.
+    | sepa_creditor_id: our SEPA creditor ID, printed next to it (optional).
+    */
+
+    'rechnung' => [
+        'sepa_fields' => env('RECHNUNG_SEPA_FIELDS', 'CUSTOM_CUSTOMER_SEPA_IBAN,CUSTOM_CUSTOMER_MANDATS_REFERENZ'),
+        'sepa_reference_field' => env('RECHNUNG_SEPA_REFERENCE_FIELD', 'CUSTOM_CUSTOMER_MANDATS_REFERENZ'),
+        'sepa_creditor_id' => env('RECHNUNG_SEPA_CREDITOR_ID', ''),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | PDF Connections
     |--------------------------------------------------------------------------

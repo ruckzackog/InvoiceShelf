@@ -1,0 +1,134 @@
+/*
+ * Invoice ("rechnung-ruckzack" template). Builds on angebot-document.css: the
+ * page is a .angebot-doc with the class .rechnung-doc, so letterhead, fonts,
+ * tables and totals look exactly like the offer. Only invoice parts are here.
+ */
+
+.rechnung-doc .rechnung-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10mm;
+}
+
+.rechnung-doc .rechnung-meta .doc-address {
+  flex: 1;
+}
+
+.rechnung-doc .rechnung-details {
+  width: auto;
+  margin: 0;
+  font-size: 8.5pt;
+}
+
+.rechnung-doc .rechnung-details td {
+  padding: 0.6mm 0 0.6mm 6mm;
+  border-bottom: 0;
+}
+
+.rechnung-doc .rechnung-details td:first-child {
+  padding-left: 0;
+  color: var(--doc-muted);
+}
+
+.rechnung-doc .rechnung-title {
+  margin: 0 0 5mm;
+}
+
+.rechnung-doc .rechnung-items thead {
+  display: table-header-group;
+}
+
+.rechnung-doc .rechnung-items th.num,
+.rechnung-doc .rechnung-items td.num {
+  width: 1%;
+  padding-left: 5mm;
+}
+
+.rechnung-doc .rechnung-item-name {
+  display: block;
+  font-weight: 700;
+}
+
+.rechnung-doc .rechnung-item-text {
+  display: block;
+  margin-top: 0.6mm;
+  font-size: 8.5pt;
+  color: var(--doc-muted);
+}
+
+.rechnung-doc .rechnung-close {
+  break-inside: avoid;
+}
+
+.rechnung-doc .rechnung-totals {
+  width: 50%;
+  margin: 2mm 0 8mm auto;
+}
+
+.rechnung-doc .rechnung-totals .rechnung-due td {
+  font-weight: 700;
+  color: var(--doc-accent);
+}
+
+.rechnung-doc .rechnung-payment {
+  display: flex;
+  align-items: flex-start;
+  gap: 10mm;
+  padding: 5mm 6mm;
+  margin: 0 0 8mm;
+  background: var(--doc-surface);
+  border-radius: 1.5mm;
+  break-inside: avoid;
+}
+
+.rechnung-doc .rechnung-payment-text {
+  flex: 1;
+}
+
+.rechnung-doc .rechnung-payment-text p {
+  margin: 0 0 2.5mm;
+}
+
+.rechnung-doc .rechnung-bank {
+  width: auto;
+  margin: 0;
+}
+
+.rechnung-doc .rechnung-bank td {
+  padding: 0.5mm 6mm 0.5mm 0;
+  border-bottom: 0;
+}
+
+.rechnung-doc .rechnung-bank td:first-child {
+  color: var(--doc-muted);
+}
+
+.rechnung-doc .rechnung-qr {
+  width: 34mm;
+  text-align: center;
+}
+
+.rechnung-doc .rechnung-qr img {
+  display: block;
+  width: 34mm;
+  height: 34mm;
+  background: #fff;
+}
+
+.rechnung-doc .rechnung-qr p {
+  margin: 1.5mm 0 0;
+  font-size: 7pt;
+  line-height: 1.35;
+  color: var(--doc-muted);
+}
+
+.rechnung-doc .rechnung-notes {
+  font-size: 8.5pt;
+  color: var(--doc-muted);
+  break-inside: avoid;
+}
+
+.rechnung-doc .rechnung-notes p {
+  margin: 0 0 1.5mm;
+}
