@@ -48,6 +48,10 @@ class SettingsPolicy
 
     public function managePDFConfig(User $user)
     {
+        if (config('pdf.settings_locked')) {
+            return false;
+        }
+
         if ($user->isOwner()) {
             return true;
         }

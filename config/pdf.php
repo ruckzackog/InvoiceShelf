@@ -26,6 +26,16 @@ return [
     'gotenberg_templates' => env('PDF_GOTENBERG_TEMPLATES', ''),
 
     /*
+    | Lock the driver to the environment. When true, the "PDF Generation"
+    | settings page is hidden, its API refuses access and driver settings
+    | stored in the database are ignored. Use it when templates pick their
+    | driver through gotenberg_templates: a global driver from the settings
+    | page would move every other template to that driver too.
+    */
+
+    'settings_locked' => (bool) env('PDF_SETTINGS_LOCKED', false),
+
+    /*
     | Extra line in the page footer of the offer document, for company data
     | InvoiceShelf has no field for (e.g. e-mail, website, Firmenbuchnummer).
     */
