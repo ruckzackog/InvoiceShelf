@@ -36,6 +36,15 @@ return [
     'settings_locked' => (bool) env('PDF_SETTINGS_LOCKED', false),
 
     /*
+    | Templates offered in the template picker, comma separated, for invoices
+    | and estimates together (e.g. "rechnung-ruckzack,angebot-dokument").
+    | Empty offers every template. Hidden templates still render: documents
+    | keep the template they were created with.
+    */
+
+    'selectable_templates' => env('PDF_SELECTABLE_TEMPLATES', ''),
+
+    /*
     | Extra line in the page footer of the offer document, for company data
     | InvoiceShelf has no field for (e.g. e-mail, website, Firmenbuchnummer).
     */
