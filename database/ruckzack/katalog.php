@@ -114,9 +114,13 @@ return [
 
     'notes' => [
         ['type' => 'Estimate', 'match' => ['Angebot'], 'name' => 'Angebot', 'notes' => '<p>Bitte bestätigen Sie das Angebot per E-Mail an office@ruckzack.at unter Angabe der Angebotsnummer. Für Fragen sind wir jederzeit für Sie da.</p><p>Es gelten unsere AGB, abrufbar unter ruckzack.at.</p>'],
-        ['type' => 'Invoice', 'match' => ['Rechnung'], 'name' => 'Rechnung', 'notes' => '<p>Bitte überweisen Sie den Betrag bis zum Fälligkeitsdatum auf das angegebene Konto und geben Sie dabei die Rechnungsnummer an.</p><p>Vielen Dank für Ihr Vertrauen.</p>'],
-        ['type' => 'Invoice', 'match' => ['Rechnung + Reverse-Charge'], 'name' => 'Rechnung + Reverse-Charge', 'notes' => '<p>Bitte überweisen Sie den Betrag bis zum Fälligkeitsdatum auf das angegebene Konto und geben Sie dabei die Rechnungsnummer an.</p><p>Übergang der Steuerschuld auf den Leistungsempfänger (Reverse Charge). {CONTACT_TAX_ID}</p><p>Vielen Dank für Ihr Vertrauen.</p>'],
-        ['type' => 'Invoice', 'match' => ['SEPA'], 'name' => 'SEPA', 'notes' => '<p>Bitte überweisen Sie den Betrag nicht. Wir buchen ihn per SEPA-Lastschrift von Ihrem Konto ab.</p><p>Mandatsreferenz: {CUSTOM_CUSTOMER_MANDATS_REFERENZ}<br>Gläubiger-ID: AT48ZZZ00000072598</p>'],
+        // Invoice template rechnung-ruckzack (decision 0031) prints how to pay: bank details and
+        // QR code, or the SEPA notice with mandate reference. The notes no longer repeat it.
+        // "SEPA" is only for the old template "Rechnung" and is kept under "Alt: ".
+        // The reverse charge sentence must stay: the VAT return looks for it (ruckzack-ops 0027).
+        ['type' => 'Invoice', 'match' => ['Rechnung'], 'name' => 'Rechnung', 'notes' => '<p>Vielen Dank für Ihr Vertrauen.</p>'],
+        ['type' => 'Invoice', 'match' => ['Rechnung + Reverse-Charge'], 'name' => 'Rechnung + Reverse-Charge', 'notes' => '<p>Übergang der Steuerschuld auf den Leistungsempfänger (Reverse Charge). {CONTACT_TAX_ID}</p><p>Vielen Dank für Ihr Vertrauen.</p>'],
+        ['type' => 'Invoice', 'match' => ['SEPA'], 'name' => 'Alt: SEPA', 'notes' => '<p>Bitte überweisen Sie den Betrag nicht. Wir buchen ihn per SEPA-Lastschrift von Ihrem Konto ab.</p><p>Mandatsreferenz: {CUSTOM_CUSTOMER_MANDATS_REFERENZ}<br>Gläubiger-ID: AT48ZZZ00000072598</p>'],
     ],
 
     'settings' => [

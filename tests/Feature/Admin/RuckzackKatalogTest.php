@@ -52,8 +52,11 @@ test('apply renames, rewrites and archives, without touching prices', function (
         ->and($this->domainPiece->fresh()->name)->toBe('Alt: Addon Domain')
         ->and($this->neujahr->fresh()->name)->toBe('Alt: Neujahrs-Angebot')
         ->and($this->neujahr->fresh()->price)->toBe(150000)
-        ->and(Note::query()->where('name', 'SEPA')->value('notes'))->toContain('AT48ZZZ00000072598')
-        ->and(Note::query()->where('name', 'Rechnung')->exists())->toBeTrue()
+        ->and(Note::query()->where('name', 'SEPA')->exists())->toBeFalse()
+        ->and(Note::query()->where('name', 'Alt: SEPA')->value('notes'))->toContain('AT48ZZZ00000072598')
+        ->and(Note::query()->where('name', 'Rechnung')->value('notes'))->toBe('<p>Vielen Dank für Ihr Vertrauen.</p>')
+        ->and(Note::query()->where('name', 'Rechnung + Reverse-Charge')->value('notes'))->toContain('Übergang der Steuerschuld')
+        ->and(Note::query()->where('name', 'Rechnung + Reverse-Charge')->value('notes'))->not->toContain('überweisen')
         ->and(CompanySetting::getSetting('estimate_mail_body', $this->companyId))->toContain('{ESTIMATE_NUMBER}');
 });
 
