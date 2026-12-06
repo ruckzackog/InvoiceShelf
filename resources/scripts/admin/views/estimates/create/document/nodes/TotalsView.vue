@@ -64,14 +64,19 @@ const net = computed(() => {
   return estimateStore.getSubTotal - discount - included
 })
 
-// The PDF labels use Laravel placeholders (:tax), not vue-i18n ones.
+// Same rule as DocumentRenderer::taxLabel(): a tax name that already says "zzgl." or
+// "inkl." is shown as it is. The PDF labels use Laravel placeholders (:tax), not vue-i18n ones.
+const SAYS_ADDED_OR_INCLUDED = /^(zzgl|zuzügl|zuzüglich|inkl|inklusive|enthalten|plus|incl|excl)(?![\p{L}\p{N}_])/iu
+
 function taxLabel(tax) {
+  if (SAYS_ADDED_OR_INCLUDED.test(tax.label)) return tax.label
   const key = estimate.value.tax_included ? 'pdf_angebot_tax_included' : 'pdf_angebot_tax_added'
   return t(key).replace(':tax', tax.label)
 }
 
 function label(tax) {
-  return tax.calculation_type === 'fixed' ? tax.name : `${tax.name} ${Number(tax.percent)} %`
+  const name = String(tax.name ?? '').trim()
+  return tax.calculation_type === 'fixed' || name.includes('%') ? name : `${name} ${Number(tax.percent)} %`
 }
 
 const taxes = computed(() => {

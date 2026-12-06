@@ -7,6 +7,7 @@ use App\Models\CustomField;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\User;
+use App\Services\EstimateDocument\DocumentRenderer;
 use App\Services\PDFDrivers\GotenbergPDFDriver;
 use App\Services\PDFService;
 use App\Services\Rechnung\PaymentQr;
@@ -293,4 +294,19 @@ test('dates are day.month.year whatever the company date format is', function ()
         ->toContain('11.12.2026')
         ->toContain('bis 11.12.2026 auf unser Konto')
         ->not->toContain('2026/12/');
+});
+
+test('a tax name that already says zzgl or inkl is printed as it is', function () {
+    app()->setLocale('de');
+    $label = fn (string $name, bool $included = false, string $type = 'percentage') => DocumentRenderer::taxLabel(
+        (object) ['name' => $name, 'percent' => 20, 'calculation_type' => $type],
+        $included
+    );
+
+    expect($label('zzgl. 20% USt.'))->toBe('zzgl. 20% USt.')
+        ->and($label('inkl. USt'))->toBe('inkl. USt 20 %')
+        ->and($label('USt'))->toBe('zuzüglich USt 20 %')
+        ->and($label('USt', true))->toBe('enthaltene USt 20 %')
+        ->and($label('USt 20%'))->toBe('zuzüglich USt 20%')
+        ->and($label('Ökoabgabe', false, 'fixed'))->toBe('zuzüglich Ökoabgabe');
 });
