@@ -6,7 +6,7 @@
             <p class="doc-label">@lang('pdf_rechnung_pay_title')</p>
             <p>
                 @if ($invoice->due_date)
-                    {!! __('pdf_rechnung_pay_transfer', ['amount' => $amount, 'date' => e($invoice->formattedDueDate)]) !!}
+                    {!! __('pdf_rechnung_pay_transfer', ['amount' => $amount, 'date' => e(\App\Services\Rechnung\InvoiceDate::format($invoice->due_date))]) !!}
                 @else
                     {!! __('pdf_rechnung_pay_transfer_now', ['amount' => $amount]) !!}
                 @endif

@@ -11,12 +11,12 @@
         </tr>
         <tr>
             <td>@lang('pdf_invoice_date')</td>
-            <td class="num">{{ $invoice->formattedInvoiceDate }}</td>
+            <td class="num">{{ \App\Services\Rechnung\InvoiceDate::format($invoice->invoice_date) }}</td>
         </tr>
         @if ($invoice->due_date)
             <tr>
                 <td>@lang('pdf_invoice_due_date')</td>
-                <td class="num">{{ $invoice->formattedDueDate }}</td>
+                <td class="num">{{ \App\Services\Rechnung\InvoiceDate::format($invoice->due_date) }}</td>
             </tr>
         @endif
         @if ($period)

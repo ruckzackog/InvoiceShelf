@@ -283,3 +283,14 @@ test('an old dompdf template gets no footer options', function () {
 
     expect($method->invoke($invoice, 'app.pdf.invoice.invoice1', $invoice->company))->toBe([]);
 });
+
+test('dates are day.month.year whatever the company date format is', function () {
+    CompanySetting::setSettings(['carbon_date_format' => 'Y/m/d'], $this->company->id);
+
+    $html = renderRechnung(rechnung(['invoice_date' => '2026-12-01', 'due_date' => '2026-12-11']));
+
+    expect($html)->toContain('01.12.2026')
+        ->toContain('11.12.2026')
+        ->toContain('bis 11.12.2026 auf unser Konto')
+        ->not->toContain('2026/12/');
+});
