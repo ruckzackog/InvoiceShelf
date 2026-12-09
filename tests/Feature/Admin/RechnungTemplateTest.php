@@ -310,3 +310,15 @@ test('a tax name that already says zzgl or inkl is printed as it is', function (
         ->and($label('USt 20%'))->toBe('zuzüglich USt 20%')
         ->and($label('Ökoabgabe', false, 'fixed'))->toBe('zuzüglich Ökoabgabe');
 });
+
+test('the Alt: marker of retired tax types is not printed', function () {
+    app()->setLocale('de');
+    $label = fn (string $name) => DocumentRenderer::taxLabel(
+        (object) ['name' => $name, 'percent' => 20, 'calculation_type' => 'percentage'],
+        false
+    );
+
+    expect($label('Alt: zzgl. USt.'))->toBe('zzgl. USt. 20 %')
+        ->and($label('Alt: zzgl. 20% USt.'))->toBe('zzgl. 20% USt.')
+        ->and($label('Alt: USt'))->toBe('zuzüglich USt 20 %');
+});

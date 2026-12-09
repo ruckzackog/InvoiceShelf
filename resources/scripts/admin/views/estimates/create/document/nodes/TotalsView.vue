@@ -75,7 +75,8 @@ function taxLabel(tax) {
 }
 
 function label(tax) {
-  const name = String(tax.name ?? '').trim()
+  // Retired tax types are named "Alt: …"; that marker is internal and never shown.
+  const name = String(tax.name ?? '').replace(/^\s*Alt:\s*/i, '').trim()
   return tax.calculation_type === 'fixed' || name.includes('%') ? name : `${name} ${Number(tax.percent)} %`
 }
 

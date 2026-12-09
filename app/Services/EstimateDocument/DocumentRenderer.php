@@ -361,11 +361,12 @@ class DocumentRenderer
      * Label of a tax line in the totals: "zuzüglich USt 20 %". A tax type whose
      * name already says it (e.g. "zzgl. 20% USt.") is printed as it is, so the
      * line never reads "zuzüglich zzgl. 20% USt. 20 %". Same rule as the editor
-     * (TotalsView.vue).
+     * (TotalsView.vue). The internal marker "Alt: " of retired tax types never
+     * reaches the document.
      */
     public static function taxLabel(object $tax, bool $included): string
     {
-        $name = trim((string) $tax->name);
+        $name = trim((string) preg_replace('/^\s*Alt:\s*/iu', '', (string) $tax->name));
 
         if (($tax->calculation_type ?? null) !== 'fixed' && ! str_contains($name, '%')) {
             $name .= ' '.(float) $tax->percent.' %';
