@@ -35,6 +35,16 @@
   margin: 0 0 5mm;
 }
 
+/*
+ * Josefin Sans has old-style figures that sit below the cap height, so "RE"
+ * towered over the digits. Lato has lining figures; grey keeps "Rechnung" first.
+ */
+.rechnung-doc .rechnung-title-number {
+  font-family: 'Angebot Lato', 'Lato', Arial, sans-serif;
+  font-weight: 400;
+  color: var(--doc-muted);
+}
+
 .rechnung-doc .rechnung-items thead {
   display: table-header-group;
 }

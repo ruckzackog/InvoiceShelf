@@ -28,4 +28,4 @@
     </table>
 </div>
 
-<h1 class="rechnung-title">@lang('pdf_invoice_label') {{ $invoice->invoice_number }}</h1>
+<h1 class="rechnung-title">@lang('pdf_invoice_label') <span class="rechnung-title-number">{{ $invoice->invoice_number }}</span></h1>

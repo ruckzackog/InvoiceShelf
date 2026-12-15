@@ -322,3 +322,8 @@ test('the Alt: marker of retired tax types is not printed', function () {
         ->and($label('Alt: zzgl. 20% USt.'))->toBe('zzgl. 20% USt.')
         ->and($label('Alt: USt'))->toBe('zuzüglich USt 20 %');
 });
+
+test('the number in the title has its own span for lining figures', function () {
+    expect(renderRechnung(rechnung()))
+        ->toContain('<span class="rechnung-title-number">RE26-0042</span>');
+});
