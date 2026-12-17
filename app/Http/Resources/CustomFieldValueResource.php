@@ -34,7 +34,7 @@ class CustomFieldValueResource extends JsonResource
             'custom_field' => $this->when($this->customField()->exists(), function () {
                 return new CustomFieldResource($this->customField);
             }),
-            'company' => $this->when($this->company()->exists(), function () {
+            'company' => $this->whenLoaded('company', function () {
                 return new CompanyResource($this->company);
             }),
         ];
