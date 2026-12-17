@@ -8,7 +8,8 @@ use App\Models\Invoice;
  * How an invoice asks to be paid (template rechnung-ruckzack):
  *
  *  - "paid":     nothing left to pay.
- *  - "sepa":     the customer has a SEPA mandate: we collect, no QR code.
+ *  - "sepa":     the customer has a SEPA mandate and the invoice is not set to
+ *                "Überweisung": we collect, no QR code.
  *  - "transfer": bank details and an EPC QR code for the open amount.
  *  - "none":     no usable bank details (or not in euro): no payment block.
  */
@@ -21,6 +22,11 @@ class PaymentRequest
     public const TRANSFER = 'transfer';
 
     public const NONE = 'none';
+
+    /** Values of the invoice field "Zahlungsart" (decision 0046), as the API lists them. */
+    public const METHOD_DEBIT = 'lastschrift';
+
+    public const METHOD_TRANSFER = 'ueberweisung';
 
     /**
      * @param  string|null  $qr  SVG data URI, only for "transfer" when the code could be built
@@ -46,7 +52,7 @@ class PaymentRequest
             return new self(self::PAID);
         }
 
-        if (self::hasMandate($invoice)) {
+        if (self::paysByDirectDebit($invoice)) {
             $reference = trim((string) $invoice->customer?->getCustomFieldValueBySlug(
                 (string) config('pdf.rechnung.sepa_reference_field')
             ));
@@ -89,7 +95,43 @@ class PaymentRequest
         return trim(chunk_split((string) $this->iban, 4, ' '));
     }
 
-    /** A customer with a value in any of the SEPA fields pays by direct debit. */
+    /**
+     * We collect when the customer has a mandate and the invoice is not set to
+     * "Überweisung". "Lastschrift" without a mandate cannot be collected, so it
+     * asks for a transfer as well.
+     */
+    public static function paysByDirectDebit(Invoice $invoice): bool
+    {
+        return self::paymentMethod($invoice) !== self::METHOD_TRANSFER && self::hasMandate($invoice);
+    }
+
+    /**
+     * The invoice field "Zahlungsart": "lastschrift", "ueberweisung" or null when
+     * empty or unknown. Uses the loaded fields if the list eager loaded them.
+     */
+    public static function paymentMethod(Invoice $invoice): ?string
+    {
+        $slug = trim((string) config('pdf.rechnung.payment_field'));
+
+        if ($slug === '') {
+            return null;
+        }
+
+        $value = $invoice->fields
+            ->first(fn ($field) => $field->customField?->slug === $slug)
+            ?->defaultAnswer;
+
+        $value = mb_strtolower(trim((string) $value));
+
+        return match (true) {
+            $value === '' => null,
+            str_starts_with($value, 'lastschrift'), str_starts_with($value, 'einzug') => self::METHOD_DEBIT,
+            str_starts_with($value, 'überweisung'), str_starts_with($value, 'ueberweisung') => self::METHOD_TRANSFER,
+            default => null,
+        };
+    }
+
+    /** A customer with a value in any of the SEPA fields has a mandate. */
     public static function hasMandate(Invoice $invoice): bool
     {
         $customer = $invoice->customer;

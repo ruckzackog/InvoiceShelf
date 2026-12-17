@@ -59,12 +59,16 @@ return [
     | debit: the invoice says so and shows no payment QR code, so nobody pays
     | twice. sepa_reference_field: the slug shown as mandate reference.
     | sepa_creditor_id: our SEPA creditor ID, printed next to it (optional).
+    | payment_field: invoice custom field slug "Zahlungsart" (Lastschrift or
+    | Überweisung). "Überweisung" asks for a transfer even with a mandate;
+    | empty or "Lastschrift" leaves it to the mandate (decision 0046).
     */
 
     'rechnung' => [
         'sepa_fields' => env('RECHNUNG_SEPA_FIELDS', 'CUSTOM_CUSTOMER_SEPA_IBAN,CUSTOM_CUSTOMER_MANDATS_REFERENZ'),
         'sepa_reference_field' => env('RECHNUNG_SEPA_REFERENCE_FIELD', 'CUSTOM_CUSTOMER_MANDATS_REFERENZ'),
         'sepa_creditor_id' => env('RECHNUNG_SEPA_CREDITOR_ID', ''),
+        'payment_field' => env('RECHNUNG_PAYMENT_FIELD', 'CUSTOM_INVOICE_ZAHLUNGSART'),
     ],
 
     /*
