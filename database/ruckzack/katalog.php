@@ -128,4 +128,14 @@ return [
         'invoice_mail_body' => '<p>Guten Tag,</p><p>anbei erhalten Sie unsere Rechnung {INVOICE_NUMBER}. Sie ist am {INVOICE_DUE_DATE} fällig.</p><p>Vielen Dank für die Zusammenarbeit.</p><p>Freundliche Grüße<br>Ihr Team von Ruckzack</p>',
         'payment_mail_body' => '<p>Guten Tag,</p><p>vielen Dank für Ihre Zahlung. Den Beleg finden Sie im Anhang.</p><p>Freundliche Grüße<br>Ihr Team von Ruckzack</p>',
     ],
+    // Custom fields (decision 0046). Created when missing, options only added, never renamed or deleted.
+    'custom_fields' => [
+        [
+            'model_type' => 'Invoice',
+            'name' => 'Zahlungsart',
+            'type' => 'Dropdown',
+            'options' => ['Lastschrift', 'Überweisung'],
+            'placeholder' => 'Automatisch: Lastschrift, wenn ein Mandat da ist',
+        ],
+    ],
 ];

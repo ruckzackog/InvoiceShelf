@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Company;
 use App\Models\CompanySetting;
+use App\Models\CustomField;
 use App\Models\Item;
 use App\Models\Note;
 use Illuminate\Console\Command;
@@ -11,7 +12,7 @@ use Illuminate\Support\Str;
 
 /**
  * Applies the Ruckzack text catalog (database/ruckzack/katalog.php): item
- * names and descriptions, notes and mail texts. Dry run by default: prints
+ * names and descriptions, notes, mail texts and custom fields. Dry run by default: prints
  * every change with old and new value. --apply writes. Never deletes and never
  * changes prices.
  */
@@ -54,6 +55,10 @@ class RuckzackKatalog extends Command
 
         foreach ($catalog['settings'] as $key => $value) {
             $this->setting($company->id, $key, $value, $apply);
+        }
+
+        foreach ($catalog['custom_fields'] ?? [] as $spec) {
+            $this->customField($company->id, $spec, $apply);
         }
 
         $this->newLine();
@@ -170,6 +175,62 @@ class RuckzackKatalog extends Command
 
         if ($apply && $changes) {
             CompanySetting::setSettings([$key => $value], $companyId);
+        }
+    }
+
+    /**
+     * Creates the custom field when missing (found by type and name). Of an
+     * existing field only missing options are added: never renamed, never an
+     * option removed, so values on invoices stay valid.
+     *
+     * @param  array<string, mixed>  $spec
+     */
+    protected function customField(int $companyId, array $spec, bool $apply): void
+    {
+        $field = CustomField::query()
+            ->where('company_id', $companyId)
+            ->where('model_type', $spec['model_type'])
+            ->where('name', $spec['name'])
+            ->first();
+
+        $label = "custom field {$spec['model_type']} {$spec['name']}";
+
+        if (! $field) {
+            $this->report("{$label} (new)", ['options' => implode(', ', $spec['options'])], ['options' => '']);
+
+            if ($apply) {
+                CustomField::query()->create([
+                    'company_id' => $companyId,
+                    'model_type' => $spec['model_type'],
+                    'name' => $spec['name'],
+                    'label' => $spec['name'],
+                    'slug' => clean_slug($spec['model_type'], $spec['name']),
+                    'type' => $spec['type'],
+                    'options' => $spec['options'],
+                    'placeholder' => $spec['placeholder'] ?? null,
+                    'is_required' => false,
+                    'order' => 1,
+                ]);
+            }
+
+            return;
+        }
+
+        if ($field->type !== $spec['type']) {
+            $this->problems++;
+            $this->warn("  {$label}: type {$field->type}, expected {$spec['type']}, skipped");
+
+            return;
+        }
+
+        $current = array_values((array) $field->options);
+        $missing = array_values(array_diff($spec['options'], $current));
+        $changes = $missing ? ['options' => implode(', ', array_merge($current, $missing))] : [];
+
+        $this->report("#{$field->id} {$label}", $changes, ['options' => implode(', ', $current)]);
+
+        if ($apply && $missing) {
+            $field->forceFill(['options' => array_merge($current, $missing)])->save();
         }
     }
 

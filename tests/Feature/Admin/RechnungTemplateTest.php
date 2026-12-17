@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\CustomField;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\RecurringInvoice;
 use App\Models\User;
 use App\Services\EstimateDocument\DocumentRenderer;
 use App\Services\PDFDrivers\GotenbergPDFDriver;
@@ -326,4 +327,93 @@ test('the Alt: marker of retired tax types is not printed', function () {
 test('the number in the title has its own span for lining figures', function () {
     expect(renderRechnung(rechnung()))
         ->toContain('<span class="rechnung-title-number">RE26-0042</span>');
+});
+
+// Payment method per invoice (decision 0046)
+
+function paymentField(): CustomField
+{
+    return CustomField::query()->where('slug', 'CUSTOM_INVOICE_ZAHLUNGSART')->first() ?? CustomField::factory()->create([
+        'name' => 'Zahlungsart',
+        'label' => 'Zahlungsart',
+        'slug' => 'CUSTOM_INVOICE_ZAHLUNGSART',
+        'model_type' => 'Invoice',
+        'type' => 'Dropdown',
+        'options' => ['Lastschrift', 'Überweisung'],
+        'company_id' => User::find(1)->companies()->first()->id,
+    ]);
+}
+
+function setPayment(Invoice $invoice, string $value): Invoice
+{
+    $invoice->addCustomFields([['id' => paymentField()->id, 'value' => $value]]);
+
+    return $invoice->fresh();
+}
+
+test('an invoice set to transfer asks for a transfer even with a mandate', function () {
+    $invoice = rechnung();
+    giveMandate($invoice);
+    $invoice = setPayment($invoice, 'Überweisung');
+
+    $payment = PaymentRequest::for($invoice);
+
+    expect(PaymentRequest::paymentMethod($invoice))->toBe(PaymentRequest::METHOD_TRANSFER)
+        ->and($payment->mode)->toBe(PaymentRequest::TRANSFER)
+        ->and($payment->qr)->toStartWith('data:image/svg+xml;base64,');
+
+    expect(renderRechnung($invoice))->not->toContain('SEPA-Lastschrift')
+        ->toContain('AT61 1904 3002 3457 3201');
+});
+
+test('an invoice set to direct debit is collected when there is a mandate', function () {
+    $invoice = rechnung();
+    giveMandate($invoice);
+
+    expect(PaymentRequest::for(setPayment($invoice, 'Lastschrift'))->mode)->toBe(PaymentRequest::SEPA);
+});
+
+test('direct debit without a mandate still asks for a transfer', function () {
+    $invoice = setPayment(rechnung(), 'Lastschrift');
+
+    expect(PaymentRequest::paymentMethod($invoice))->toBe(PaymentRequest::METHOD_DEBIT)
+        ->and(PaymentRequest::for($invoice)->mode)->toBe(PaymentRequest::TRANSFER);
+});
+
+test('an empty payment method leaves it to the mandate', function () {
+    $invoice = rechnung();
+    giveMandate($invoice);
+    $invoice = setPayment($invoice, '');
+
+    expect(PaymentRequest::paymentMethod($invoice))->toBeNull()
+        ->and(PaymentRequest::for($invoice)->mode)->toBe(PaymentRequest::SEPA);
+});
+
+test('the invoice list carries the payment method', function () {
+    $transfer = setPayment(rechnung(), 'Überweisung');
+    $plain = rechnung(['invoice_number' => 'RE26-0043']);
+
+    $rows = collect($this->getJson('api/v1/invoices?limit=all')->assertOk()->json('data'))->keyBy('id');
+
+    expect($rows[$transfer->id]['payment_method'])->toBe('ueberweisung')
+        ->and($rows[$plain->id])->toHaveKey('payment_method')
+        ->and($rows[$plain->id]['payment_method'])->toBeNull();
+});
+
+test('a series passes the payment method on to its invoices', function () {
+    $customer = Customer::factory()->create(['currency_id' => euro()->id]);
+    $series = RecurringInvoice::factory()->create([
+        'customer_id' => $customer->id,
+        'starts_at' => now()->subDay(),
+        'limit_by' => 'NONE',
+        'status' => 'ACTIVE',
+        'template_name' => 'rechnung-ruckzack',
+    ]);
+    $series->addCustomFields([['id' => paymentField()->id, 'value' => 'Überweisung']]);
+
+    $series->createInvoice();
+
+    $invoice = Invoice::query()->where('recurring_invoice_id', $series->id)->latest('id')->firstOrFail();
+
+    expect(PaymentRequest::paymentMethod($invoice))->toBe(PaymentRequest::METHOD_TRANSFER);
 });

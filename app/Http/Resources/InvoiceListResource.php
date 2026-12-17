@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\Rechnung\PaymentRequest;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -41,6 +42,8 @@ class InvoiceListResource extends JsonResource
             'company_id' => $this->company_id,
             'currency_id' => $this->currency_id,
             'recurring_invoice_id' => $this->recurring_invoice_id,
+            // Field "Zahlungsart" (decision 0046) for the SEPA run: lastschrift, ueberweisung or null.
+            'payment_method' => PaymentRequest::paymentMethod($this->resource),
             'customer' => new CustomerSummaryResource($this->whenLoaded('customer')),
             'currency' => new CurrencyResource($this->whenLoaded('currency')),
         ];

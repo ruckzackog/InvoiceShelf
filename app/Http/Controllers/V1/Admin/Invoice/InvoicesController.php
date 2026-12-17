@@ -27,7 +27,7 @@ class InvoicesController extends Controller
 
         $invoices = Invoice::whereCompany()
             ->applyFilters($request->all())
-            ->with(['customer.currency', 'currency'])
+            ->with(['customer.currency', 'currency', 'fields.customField'])
             ->latest()
             ->paginateData($limit);
 

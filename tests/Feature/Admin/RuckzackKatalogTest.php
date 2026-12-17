@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\CompanySetting;
+use App\Models\CustomField;
 use App\Models\Item;
 use App\Models\Note;
 use App\Models\Unit;
@@ -90,4 +91,26 @@ test('catalog texts follow the customer text rules', function () {
     foreach (['Hosting Solo', 'Businesscare Starter', 'Businesscare Plus'] as $name) {
         expect(collect($catalog['items'])->firstWhere('name', $name))->not->toBeNull();
     }
+});
+
+test('the payment method field is created once and keeps added options', function () {
+    $this->artisan('ruckzack:katalog', ['--company' => $this->companyId])
+        ->expectsOutputToContain('custom field Invoice Zahlungsart (new)');
+    expect(CustomField::query()->where('name', 'Zahlungsart')->exists())->toBeFalse();
+
+    $this->artisan('ruckzack:katalog', ['--company' => $this->companyId, '--apply' => true]);
+    $field = CustomField::query()->where('company_id', $this->companyId)->where('name', 'Zahlungsart')->firstOrFail();
+
+    expect($field->slug)->toBe('CUSTOM_INVOICE_ZAHLUNGSART')
+        ->and($field->model_type)->toBe('Invoice')
+        ->and($field->type)->toBe('Dropdown')
+        ->and($field->options)->toBe(['Lastschrift', 'Überweisung']);
+
+    $field->forceFill(['options' => ['Überweisung', 'Bar']])->save();
+    $this->artisan('ruckzack:katalog', ['--company' => $this->companyId, '--apply' => true]);
+    $this->artisan('ruckzack:katalog', ['--company' => $this->companyId, '--apply' => true])
+        ->expectsOutputToContain('custom field Invoice Zahlungsart: unchanged');
+
+    expect(CustomField::query()->where('name', 'Zahlungsart')->count())->toBe(1)
+        ->and($field->fresh()->options)->toBe(['Überweisung', 'Bar', 'Lastschrift']);
 });
