@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\CompanySetting;
 use App\Models\Customer;
 use App\Models\Estimate;
+use App\Rules\BelongsToCompany;
 use App\Rules\EstimateDocument;
 use App\Support\DocumentTotals;
 use App\Support\MoneyConversion;
@@ -35,6 +36,7 @@ class EstimatesRequest extends FormRequest
             ],
             'customer_id' => [
                 'required',
+                new BelongsToCompany('customers', $this->header('company')),
             ],
             'estimate_number' => [
                 'required',
@@ -72,6 +74,11 @@ class EstimatesRequest extends FormRequest
                 'array',
                 new EstimateDocument,
             ],
+            'items.*.item_id' => ['nullable', new BelongsToCompany('items', $this->header('company'))],
+            'items.*.taxes' => ['sometimes', 'array'],
+            'items.*.taxes.*.tax_type_id' => ['nullable', new BelongsToCompany('tax_types', $this->header('company'))],
+            'taxes' => ['sometimes', 'array'],
+            'taxes.*.tax_type_id' => ['nullable', new BelongsToCompany('tax_types', $this->header('company'))],
             'items' => [
                 'required',
                 'array',
